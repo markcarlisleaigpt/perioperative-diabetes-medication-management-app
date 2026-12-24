@@ -2396,7 +2396,15 @@ function getBolusInsulinResults(ctx, details, selected) {
       checklistDispo = 'do not take while you are on clear liquids or not eating - see below';
       flags.push(clearLiquidDayFlag(ctx, selected, 'mealtime insulin', 'held'));
     } else if (!isNaN(dinner)) {
-      nightBefore = `HOLD evening dinner dose the night before surgery if patient is stopping eating at midnight. If patient eats dinner as usual, take usual dinner dose (${dinner} units) with dinner, then no further doses.`;
+      // Reworded: this line used to open "HOLD evening dinner dose the night before surgery if
+      // patient is stopping eating at midnight", and only then allow the dose "if patient eats
+      // dinner as usual". Stopping eating at midnight is the ordinary fast, and a patient
+      // keeping it has eaten dinner, so both sentences described the same patient and gave
+      // opposite instructions. The rule was always the second sentence and the patient line
+      // below: the dose goes with the meal. The hold is now tied to the only thing that
+      // justifies it, a dinner that is not eaten. "that night" because a PM-surgery patient
+      // may be given a breakfast dose on the morning-of line.
+      nightBefore = `TAKE usual dinner dose (${dinner} units) with dinner the night before surgery. If the patient skips dinner, HOLD the dinner dose. No further doses after dinner that night.`;
       patientNight = `You may take your usual dinner dose of ${drug.brand} (${dinner} units) WITH dinner. After dinner, do not take any more of this insulin.`;
     }
     if (isInhaled) {
