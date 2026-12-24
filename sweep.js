@@ -370,6 +370,42 @@ const ASSERTIONS = [
     },
   },
   {
+    name: 'mealtime insulin: the clinician night-before line gives the dinner dose with dinner, holds it only if dinner is skipped, and agrees with the patient line',
+    // The clinician card opened "HOLD evening dinner dose the night before surgery if patient
+    // is stopping eating at midnight" and then said to take the same dose "if patient eats
+    // dinner as usual". Stopping eating at midnight IS eating dinner as usual, so one patient
+    // matched both sentences and got opposite instructions; the patient sheet, under it,
+    // said to take the dose. It was a clinician field, which this sweep did not read. This
+    // is the one place it does, and the wording is pinned exactly in the direct checks below.
+    check(card) {
+      if (!card.id.startsWith('bolus-')) return null;
+      const clin = (card.clinician && card.clinician.nightBefore) || '';
+      const pat = (card.patient && card.patient.nightBefore) || '';
+      if (!!clin !== !!pat) return `night-before line present for ${clin ? 'the clinician' : 'the patient'} only`;
+      if (!clin) return null;
+      if (/midnight/i.test(clin)) return `clinician night-before line makes the dinner dose depend on the midnight fast: ${JSON.stringify(clin.slice(0, 120))}`;
+      const lead = clin.match(/^TAKE usual dinner dose \((\d+(?:\.\d+)?) units\) with dinner the night before surgery\./);
+      if (!lead) return `clinician night-before line does not open by giving the dinner dose with dinner: ${JSON.stringify(clin.slice(0, 120))}`;
+      // Every sentence that holds must hold for a skipped dinner, and for nothing else.
+      const holds = clin.match(/[^.]*\bHOLD\b[^.]*(\.|$)/g) || [];
+      if (!holds.length) return 'clinician night-before line does not say to hold the dose when dinner is skipped';
+      const stray = holds.find(h => !/skips dinner/.test(h));
+      if (stray) return `clinician night-before line holds the dinner dose for a reason other than a skipped dinner: ${JSON.stringify(stray.trim())}`;
+      const patDose = pat.match(/\((\d+(?:\.\d+)?) units\) WITH dinner/);
+      if (!patDose) return `patient night-before line does not give the dinner dose WITH dinner: ${JSON.stringify(pat.slice(0, 120))}`;
+      if (patDose[1] !== lead[1]) return `dinner dose differs: clinician ${lead[1]} units, patient ${patDose[1]} units`;
+      // A PM-surgery patient may be given a breakfast dose on the morning-of line, so
+      // "no further doses" has to stop at that night.
+      if (!/No further doses after dinner that night\.$/.test(clin)) return `clinician night-before line does not limit "no further doses" to that night: ${JSON.stringify(clin.slice(-80))}`;
+      // The patient line has the same problem on a PM sheet only, where the morning-of line
+      // gives a breakfast dose. The AM line is the long-standing one and must not drift.
+      const breakfastDose = /take your usual breakfast dose/.test((card.patient && card.patient.morningOf) || '');
+      const patEnd = breakfastDose ? 'After dinner, do not take any more of this insulin that night.' : 'After dinner, do not take any more of this insulin.';
+      if (!pat.endsWith(' WITH dinner. ' + patEnd)) return `patient night-before line should end ${JSON.stringify(patEnd)} (${breakfastDose ? 'a breakfast dose follows on the morning-of line' : 'no breakfast dose follows'}): ${JSON.stringify(pat.slice(-90))}`;
+      return null;
+    },
+  },
+  {
     name: 'a colonoscopy patient gets the colonoscopy eating-and-drinking limb, never a co-treated or timed one',
     // Until 2026-09-16 the SGLT2i card tested the two co-treated limbs BEFORE surgery type, so
     // a patient on a GLP-1 plus an SGLT2 inhibitor having a colonoscopy got the co-treated
@@ -677,6 +713,39 @@ function run() {
   stopCase('surgery tomorrow, arrival time blank', '2026-03-11', '', 'passedNoArrival');
   stopCase('surgery in three days, arrival time blank', '2026-03-13', '', 'maybe');
   stopCase('surgery in ten days, arrival time blank', '2026-03-20', '', 'clear');
+
+  // The night-before dinner dose of mealtime insulin. The matrix reaches it with one drug and
+  // one dose; here it is run for every drug in the class, AM and PM, with the dose from the
+  // report that found the defect (aspart, 14 units), and the clinician wording is pinned word
+  // for word. A change to that sentence is a clinical change and should fail here first.
+  const DINNER_WORDING = 'TAKE usual dinner dose (14 units) with dinner the night before surgery. If the patient skips dinner, HOLD the dinner dose. No further doses after dinner that night.';
+  const dinnerAssertion = ASSERTIONS.find(a => a.name.startsWith('mealtime insulin: the clinician night-before line'));
+  if (!dinnerAssertion) throw new Error('the mealtime insulin night-before assertion was renamed or removed');
+  const dinnerCase = (name, drugId, surgeryTiming, insulinDetails, expectLine) => {
+    direct++;
+    const scenario = { direct: name };
+    const fail = (detail) => failures.push({ scenario, card: 'bolus-' + drugId, assertion: 'mealtime insulin dinner dose the night before', detail });
+    const ctx = { dmType: 'T1DM', surgeryType: 'majorNoncardiac', surgeryTiming, hasHF: false, hasCKD: false, arrivalTime: '', surgeryDate: '' };
+    const details = { sglt2iMode: 'SPAQI', a1cOver8: null, prolongedFasting: false, surgeryOver3h: null, sglt2iDoseTime: 'morning', dkaHistory: null, ketoDiet: null, eGFR: '70', contrastWithin48h: false, giSymptoms: false, glp1NpoCutoff: 'midnight', insulinDetails: { [drugId]: insulinDetails } };
+    let card;
+    try { card = getAllResults(ctx, details, new Set([drugId])).find(c => c.id === 'bolus-' + drugId); }
+    catch (err) { return fail('threw: ' + err.message); }
+    if (!card) return fail('no mealtime insulin card was produced');
+    const clin = card.clinician.nightBefore, pat = card.patient.nightBefore;
+    if (!expectLine) {
+      // No dinner dose entered: nothing is printed for the night before, on either side.
+      if (clin || pat) fail(`no dinner dose entered, but a night-before line printed: ${JSON.stringify(String(clin || pat).slice(0, 100))}`);
+      return;
+    }
+    if (clin !== DINNER_WORDING) fail(`clinician night-before line is not the approved wording: ${JSON.stringify(clin)}`);
+    const detail = dinnerAssertion.check(card);
+    if (detail) fail(detail);
+  };
+  for (const drug of DRUG_DB.bolusInsulin.drugs) {
+    for (const timing of TIMINGS) dinnerCase(`${drug.id}, 14 units at dinner, ${timing} surgery`, drug.id, timing, { breakfastDose: '8', lunchDose: '8', dinnerDose: '14' }, true);
+  }
+  dinnerCase('aspart, no dinner dose entered', 'aspart', 'AM', { breakfastDose: '8', lunchDose: '8' }, false);
+  dinnerCase('aspart, dinner dose typed as 0', 'aspart', 'AM', { dinnerDose: '0' }, false);
 
   return { scenarios, selections: SELECTIONS.length, failures, direct };
 }

@@ -2681,6 +2681,112 @@ were each caught. Two insulin doses in the selections were made odd so that a ha
 actually exercised. The sweep still cannot see the patient-sheet renderer: the checklist rows,
 the days-before bucket and the bariatric After Surgery change were checked in a browser.
 
+## 16. Mealtime insulin, the dinner dose the night before: clinician line reworded (2026-12-24) - APPROVED, MERGED TO GO LIVE 2026-12-24
+
+Mark, reading an aspart (NovoLog) card with a 14-unit dinner dose: the "Night Before Surgery"
+instruction does not make sense. Built on a branch and held there until Mark approved both
+wordings and said to make it live.
+
+**STATUS, 2026-12-24: Mark approved the clinician wording in 16b, "that night" included.** The
+PM-surgery patient line in 16e was not part of that approval; **Mark approved it separately the
+same day**, after reading the night-before and morning-of lines one above the other. His rule,
+in his words: a breakfast dose if they are eating, none if they are not - which is what the
+sheet already said, and the two words only stop the line above from contradicting it. **Mark
+then said to make it live, and it was merged to `main` on 2026-12-24.**
+
+### 16a. What printed, and why
+
+> HOLD evening dinner dose the night before surgery if patient is stopping eating at
+> midnight. If patient eats dinner as usual, take usual dinner dose (14 units) with dinner,
+> then no further doses.
+
+Reproduced by executing the logic layer on `main` (`640eb4b`). The sentence is a fixed
+template in `getBolusInsulinResults`. It prints for every mealtime insulin (lispro, lispro
+U-200, aspart, glulisine, regular, inhaled) whenever a dinner dose is entered and the day
+before surgery is not a clear-liquid day, for AM and PM surgery alike.
+
+**The defect is the first condition.** "Stopping eating at midnight" is the ordinary fast for
+morning surgery, and a patient keeping it has eaten dinner. So one patient satisfies both
+sentences, and the first says HOLD where the second says take. The rule the card means is the
+second sentence, and it is the card's own rule everywhere else: mealtime insulin goes with a
+meal. The only case for holding a dinner dose is a dinner that is not eaten, and the template
+named the fast instead.
+
+The patient sheet was never wrong: "You may take your usual dinner dose of NovoLog / Fiasp
+(14 units) WITH dinner. After dinner, do not take any more of this insulin." A clinician
+reading the card and the sheet together saw HOLD over take.
+
+**Why it lasted.**
+- The sentence is in the first commit of this repository (`068ae37`, 2026-08-04) and has not
+  changed since. Anything earlier is not in this repository; Mark reports the same wording in
+  the June 2026 version.
+- `sweep.js` read patient fields only, by design ("the clinician fields are reviewed by a
+  clinician").
+- Section 12 already recorded the intent: its checklist table lists the mealtime insulin
+  night-before text as "PERMISSION to take the dinner dose". The clinician sentence was not
+  read against that.
+- Sections 14d and 15a rewrote the clear-liquid branch immediately above this line and left it
+  alone on purpose ("Patients not on clear liquids keep the old line").
+
+### 16b. New clinician wording - APPROVED (Mark, 2026-12-24)
+
+> TAKE usual dinner dose (14 units) with dinner the night before surgery. If the patient
+> skips dinner, HOLD the dinner dose. No further doses after dinner that night.
+
+This is Mark's suggested wording with two words added, "that night". On a PM-surgery card the
+morning-of line directly below says a breakfast dose MAY be taken with a full breakfast, so an
+unbounded "No further doses after dinner" would contradict it. One sentence is used for AM
+and PM.
+
+No rule changed: when the line prints, the dose, the badge (HOLD WHILE NPO), the checklist
+pointer and the clear-liquid day are all as they were.
+
+### 16c. Found, and NOT changed
+
+- **No dinner dose entered: nothing prints for the night before**, on the clinician card or
+  the patient sheet. A blank dose can mean "takes none at dinner" or "not entered", and the
+  app cannot tell which. A dose typed as 0 behaves the same. **To decide (Mark)** - open item 11.
+- **PM surgery, clinician morning-of line** prints the breakfast dose with a doubled gloss:
+  "MAY TAKE usual breakfast dose (8 units (your usual breakfast dose)) with breakfast". The
+  dose is right; the bracket is repeated. Not changed.
+- The live site could not be compared with `main` from the review environment (it sits behind
+  a sign-in).
+
+### 16d. Sweep
+
+48,600 scenarios, 7 selections, **17 per-card + 6 per-sheet + 18 direct**, PASS.
+
+- New per-card assertion, the first to read a clinician field: on a mealtime insulin card the
+  clinician night-before line opens by giving the dinner dose with dinner, holds only for a
+  skipped dinner, never mentions midnight, stops "no further doses" at that night, prints the
+  same dose as the patient line, and is present exactly when the patient line is.
+- 14 new direct checks: every drug in the class, AM and PM, at 14 units, with the clinician
+  sentence pinned word for word; plus no dinner dose entered, and a dose typed as 0, each of
+  which must print nothing for the night before.
+- Run against `main`'s `index.html` the new checks fail (2,616 failures). Eight single-line
+  mutations of the new code were each caught, including a one-word change to the sentence.
+
+### 16e. PM surgery only: the patient line gets the same two words - APPROVED (Mark, 2026-12-24)
+
+Found while fixing 16b, and built as its own commit so it can be dropped without touching the
+rest. This changes patient-facing text and Mark did not ask for it; he approved it when shown.
+
+On a PM-surgery sheet the night-before line ended "After dinner, do not take any more of this
+insulin." and the morning-of line under it said "If you are eating a full breakfast (as told
+by your surgeon): take your usual breakfast dose of NovoLog / Fiasp (8 units)." Read
+literally the first forbids the second. PM surgery now prints:
+
+> You may take your usual dinner dose of NovoLog / Fiasp (14 units) WITH dinner. After
+> dinner, do not take any more of this insulin that night.
+
+The AM-surgery line is unchanged, character for character; nothing follows it but "Do NOT
+take ... on the morning of surgery".
+
+Sweep: the 16d assertion also requires the patient line to end "that night." exactly when the
+morning-of line gives a breakfast dose, and to keep the old ending otherwise. It fails on the
+16b commit without this change, and two more single-line mutations (the words dropped from
+PM, the words added to AM) were each caught. Totals unchanged.
+
 ## Open items
 
 1. Institutional definition of "minor procedure" vs "major noncardiac". The source defines neither.
@@ -2694,3 +2800,5 @@ the days-before bucket and the bariatric After Surgery change were checked in a 
 8. ~~Clear-liquid day dosing (section 14d).~~ **Decided 2026-11-16/17, sections 15a and 15h.** Still open within it: a dose for carbohydrate-containing liquids for mealtime insulin (especially type 1); the premixed and mealtime wording are "To confirm (Mark)".
 9. ~~Section 14 is unreviewed.~~ Section 14 went live 2026-11-16 and was reviewed the same day; section 15 is the result.
 10. Whether the hosts publish the repository root, which would serve this file and `sweep.js` publicly. Not checkable from the review environment.
+11. Mealtime insulin with no dinner dose entered: nothing is printed for the night before, for the clinician or the patient (section 16c). Whether a line without a number should print is undecided.
+12. ~~Section 16 is on a branch and not live.~~ **CLOSED 2026-12-24** - both wordings approved by Mark and merged to go live. Item 11 is what remains open from it.
