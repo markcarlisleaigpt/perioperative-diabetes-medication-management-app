@@ -2681,11 +2681,14 @@ were each caught. Two insulin doses in the selections were made odd so that a ha
 actually exercised. The sweep still cannot see the patient-sheet renderer: the checklist rows,
 the days-before bucket and the bariatric After Surgery change were checked in a browser.
 
-## 16. Mealtime insulin, the dinner dose the night before: clinician line reworded (2026-12-24) - NOT YET APPROVED, NOT LIVE
+## 16. Mealtime insulin, the dinner dose the night before: clinician line reworded (2026-12-24) - CLINICIAN WORDING APPROVED, NOT LIVE
 
 Mark, reading an aspart (NovoLog) card with a 14-unit dinner dose: the "Night Before Surgery"
-instruction does not make sense. On a branch; **the wording below is proposed, Mark has not
-approved it, and nothing here is merged or published.**
+instruction does not make sense. On a branch; **nothing here is merged or published.**
+
+**STATUS, 2026-12-24: Mark approved the clinician wording in 16b, "that night" included.** The
+PM-surgery patient line in 16e was not part of that approval and is still to confirm. Merging
+waits for Mark's word.
 
 ### 16a. What printed, and why
 
@@ -2721,7 +2724,7 @@ reading the card and the sheet together saw HOLD over take.
 - Sections 14d and 15a rewrote the clear-liquid branch immediately above this line and left it
   alone on purpose ("Patients not on clear liquids keep the old line").
 
-### 16b. New clinician wording - TO CONFIRM (Mark)
+### 16b. New clinician wording - APPROVED (Mark, 2026-12-24)
 
 > TAKE usual dinner dose (14 units) with dinner the night before surgery. If the patient
 > skips dinner, HOLD the dinner dose. No further doses after dinner that night.
@@ -2794,4 +2797,4 @@ PM, the words added to AM) were each caught. Totals unchanged.
 9. ~~Section 14 is unreviewed.~~ Section 14 went live 2026-11-16 and was reviewed the same day; section 15 is the result.
 10. Whether the hosts publish the repository root, which would serve this file and `sweep.js` publicly. Not checkable from the review environment.
 11. Mealtime insulin with no dinner dose entered: nothing is printed for the night before, for the clinician or the patient (section 16c). Whether a line without a number should print is undecided.
-12. Section 16 (the mealtime insulin night-before wording) is on a branch, not approved and not live.
+12. Section 16 (the mealtime insulin night-before wording) is on a branch and not live. The clinician wording (16b) is approved; the PM-surgery patient line (16e) is still to confirm.
