@@ -2681,13 +2681,16 @@ were each caught. Two insulin doses in the selections were made odd so that a ha
 actually exercised. The sweep still cannot see the patient-sheet renderer: the checklist rows,
 the days-before bucket and the bariatric After Surgery change were checked in a browser.
 
-## 16. Mealtime insulin, the dinner dose the night before: clinician line reworded (2026-12-24) - CLINICIAN WORDING APPROVED, NOT LIVE
+## 16. Mealtime insulin, the dinner dose the night before: clinician line reworded (2026-12-24) - WORDING APPROVED, NOT LIVE
 
 Mark, reading an aspart (NovoLog) card with a 14-unit dinner dose: the "Night Before Surgery"
 instruction does not make sense. On a branch; **nothing here is merged or published.**
 
 **STATUS, 2026-12-24: Mark approved the clinician wording in 16b, "that night" included.** The
-PM-surgery patient line in 16e was not part of that approval and is still to confirm. Merging
+PM-surgery patient line in 16e was not part of that approval; **Mark approved it separately the
+same day**, after reading the night-before and morning-of lines one above the other. His rule,
+in his words: a breakfast dose if they are eating, none if they are not - which is what the
+sheet already said, and the two words only stop the line above from contradicting it. Merging
 waits for Mark's word.
 
 ### 16a. What printed, and why
@@ -2762,10 +2765,10 @@ pointer and the clear-liquid day are all as they were.
 - Run against `main`'s `index.html` the new checks fail (2,616 failures). Eight single-line
   mutations of the new code were each caught, including a one-word change to the sentence.
 
-### 16e. PM surgery only: the patient line gets the same two words - TO CONFIRM (Mark)
+### 16e. PM surgery only: the patient line gets the same two words - APPROVED (Mark, 2026-12-24)
 
 Found while fixing 16b, and built as its own commit so it can be dropped without touching the
-rest. **This changes patient-facing text and Mark did not ask for it.**
+rest. This changes patient-facing text and Mark did not ask for it; he approved it when shown.
 
 On a PM-surgery sheet the night-before line ended "After dinner, do not take any more of this
 insulin." and the morning-of line under it said "If you are eating a full breakfast (as told
@@ -2797,4 +2800,4 @@ PM, the words added to AM) were each caught. Totals unchanged.
 9. ~~Section 14 is unreviewed.~~ Section 14 went live 2026-11-16 and was reviewed the same day; section 15 is the result.
 10. Whether the hosts publish the repository root, which would serve this file and `sweep.js` publicly. Not checkable from the review environment.
 11. Mealtime insulin with no dinner dose entered: nothing is printed for the night before, for the clinician or the patient (section 16c). Whether a line without a number should print is undecided.
-12. Section 16 (the mealtime insulin night-before wording) is on a branch and not live. The clinician wording (16b) is approved; the PM-surgery patient line (16e) is still to confirm.
+12. Section 16 (the mealtime insulin night-before wording) is on a branch and not live. Both wordings (16b clinician, 16e PM-surgery patient) are approved; merging waits for Mark's word.
