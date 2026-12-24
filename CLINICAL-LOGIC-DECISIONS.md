@@ -2759,6 +2759,27 @@ pointer and the clear-liquid day are all as they were.
 - Run against `main`'s `index.html` the new checks fail (2,616 failures). Eight single-line
   mutations of the new code were each caught, including a one-word change to the sentence.
 
+### 16e. PM surgery only: the patient line gets the same two words - TO CONFIRM (Mark)
+
+Found while fixing 16b, and built as its own commit so it can be dropped without touching the
+rest. **This changes patient-facing text and Mark did not ask for it.**
+
+On a PM-surgery sheet the night-before line ended "After dinner, do not take any more of this
+insulin." and the morning-of line under it said "If you are eating a full breakfast (as told
+by your surgeon): take your usual breakfast dose of NovoLog / Fiasp (8 units)." Read
+literally the first forbids the second. PM surgery now prints:
+
+> You may take your usual dinner dose of NovoLog / Fiasp (14 units) WITH dinner. After
+> dinner, do not take any more of this insulin that night.
+
+The AM-surgery line is unchanged, character for character; nothing follows it but "Do NOT
+take ... on the morning of surgery".
+
+Sweep: the 16d assertion also requires the patient line to end "that night." exactly when the
+morning-of line gives a breakfast dose, and to keep the old ending otherwise. It fails on the
+16b commit without this change, and two more single-line mutations (the words dropped from
+PM, the words added to AM) were each caught. Totals unchanged.
+
 ## Open items
 
 1. Institutional definition of "minor procedure" vs "major noncardiac". The source defines neither.

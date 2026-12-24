@@ -397,6 +397,11 @@ const ASSERTIONS = [
       // A PM-surgery patient may be given a breakfast dose on the morning-of line, so
       // "no further doses" has to stop at that night.
       if (!/No further doses after dinner that night\.$/.test(clin)) return `clinician night-before line does not limit "no further doses" to that night: ${JSON.stringify(clin.slice(-80))}`;
+      // The patient line has the same problem on a PM sheet only, where the morning-of line
+      // gives a breakfast dose. The AM line is the long-standing one and must not drift.
+      const breakfastDose = /take your usual breakfast dose/.test((card.patient && card.patient.morningOf) || '');
+      const patEnd = breakfastDose ? 'After dinner, do not take any more of this insulin that night.' : 'After dinner, do not take any more of this insulin.';
+      if (!pat.endsWith(' WITH dinner. ' + patEnd)) return `patient night-before line should end ${JSON.stringify(patEnd)} (${breakfastDose ? 'a breakfast dose follows on the morning-of line' : 'no breakfast dose follows'}): ${JSON.stringify(pat.slice(-90))}`;
       return null;
     },
   },

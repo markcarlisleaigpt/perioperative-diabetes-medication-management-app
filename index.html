@@ -2405,7 +2405,10 @@ function getBolusInsulinResults(ctx, details, selected) {
       // justifies it, a dinner that is not eaten. "that night" because a PM-surgery patient
       // may be given a breakfast dose on the morning-of line.
       nightBefore = `TAKE usual dinner dose (${dinner} units) with dinner the night before surgery. If the patient skips dinner, HOLD the dinner dose. No further doses after dinner that night.`;
-      patientNight = `You may take your usual dinner dose of ${drug.brand} (${dinner} units) WITH dinner. After dinner, do not take any more of this insulin.`;
+      // PM surgery only: the morning-of line below gives this patient a breakfast dose with a
+      // full breakfast, so "do not take any more of this insulin" has to stop at that night.
+      // The AM line is unchanged.
+      patientNight = `You may take your usual dinner dose of ${drug.brand} (${dinner} units) WITH dinner. After dinner, do not take any more of this insulin${timing === 'PM' ? ' that night' : ''}.`;
     }
     if (isInhaled) {
       flags.push({ type: 'info', text: 'Inhaled insulin (Afrezza) is ultra-rapid acting. Treat the same as prandial insulin — hold while NPO.' });
